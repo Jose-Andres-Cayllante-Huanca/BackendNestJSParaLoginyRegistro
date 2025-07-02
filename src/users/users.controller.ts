@@ -5,9 +5,10 @@ import { UpdateUserDto } from './dto/update-user.dto';
 
 @Controller('users')
 export class UsersController {
-  constructor(private readonly usersService: UsersService) {}
 
-  @Post()
+  constructor(private readonly usersService: UsersService) {} //injeccion de dependencias
+
+  @Post() //http://localhost:3000/users
   create(@Body() createUserDto: CreateUserDto) {
     return this.usersService.create(createUserDto);
   }

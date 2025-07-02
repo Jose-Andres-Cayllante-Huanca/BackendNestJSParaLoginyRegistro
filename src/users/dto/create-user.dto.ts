@@ -1,1 +1,10 @@
-export class CreateUserDto {}
+export class CreateUserDto {
+
+    name: string;
+    lastname: string;
+    email: string;
+    phone: string;
+    password: string;
+    image?: string; // esto es un opcional
+
+}
