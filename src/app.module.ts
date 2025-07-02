@@ -4,6 +4,7 @@ import { AppService } from './app.service';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import * as dotenv from 'dotenv';
 import { ConfigModule, ConfigService } from '@nestjs/config';
+import { UsersModule } from './users/users.module';
 
 dotenv.config(); // <-- cargar variables de entorno
 
@@ -27,6 +28,7 @@ dotenv.config(); // <-- cargar variables de entorno
         //dropSchema: true //  BORRA TODAS LAS TABLAS
       }),
     }),
+    UsersModule,
   ],
   controllers: [AppController],
   providers: [AppService],
