@@ -4,31 +4,57 @@ import { UpdateAuthDto } from './dto/update-auth.dto';
 import { InjectRepository } from '@nestjs/typeorm';
 import { User } from 'src/users/entities/user.entity';
 import { Repository } from 'typeorm';
+import { LoginAuthDto } from './dto/login-auth.dto';
+import { compare } from 'bcrypt';
 
 @Injectable()
 export class AuthService {
 
-  constructor( //injeccion de dependencias
+  //injeccion de dependencias
+  constructor( 
       @InjectRepository(User) private usersRepository: Repository<User>
-    ){}
+  ){}
+
+  async login(loginAuthDto:LoginAuthDto){
+
+    //destructuring
+    const { email, password } =loginAuthDto;
+
+    // devuelve un usuario si los datos coinciden con la base de datos
+    const userFound = await this.usersRepository.findOneBy({email: email});
+
+    if(!userFound){
+      throw new HttpException('Ese correo electrónico no existe', HttpStatus.NOT_FOUND); // error 404 no encontrado
+    }
+
+    //comparar el password que el usuario ingresa con el password encriptado dentro la BD
+    const isPasswordValid = await compare(password, userFound.password)
+
+    if(!isPasswordValid){
+      throw new HttpException('La contraseña es incorrecta', HttpStatus.FORBIDDEN); // error 403 Prohibido
+    }
+
+    return userFound;
+
+  }  
 
   async register(registerAuthDto: RegisterAuthDto) {
 
     //destructuring
-    const { email, phone } = registerAuthDto
+    const { email, phone } = registerAuthDto;
 
     // devuelve un usuario si los datos coinciden con la base de datos
-    const emailExist = await this.usersRepository.findOneBy({email: email})
+    const emailExist = await this.usersRepository.findOneBy({email: email});
 
     if(emailExist){
-      throw new HttpException('Ese correo electrónico ya está registrado', HttpStatus.CONFLICT) // error 409
+      throw new HttpException('Ese correo electrónico ya está registrado', HttpStatus.CONFLICT); // error 409
     }
 
     // devuelve un usuario si los datos coinciden con la base de datos
-    const phoneExist = await this.usersRepository.findOneBy({phone: phone})
+    const phoneExist = await this.usersRepository.findOneBy({phone: phone});
 
     if(phoneExist){
-      throw new HttpException('Ese número de telefono ya está registrado', HttpStatus.CONFLICT) // error 409
+      throw new HttpException('Ese número de telefono ya está registrado', HttpStatus.CONFLICT); // error 409
     }
 
     const newUser = this.usersRepository.create(registerAuthDto);
