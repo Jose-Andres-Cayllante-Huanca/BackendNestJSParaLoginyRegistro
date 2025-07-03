@@ -6,13 +6,17 @@ import { User } from 'src/users/entities/user.entity';
 import { Repository } from 'typeorm';
 import { LoginAuthDto } from './dto/login-auth.dto';
 import { compare } from 'bcrypt';
+import { JwtService } from '@nestjs/jwt';
 
 @Injectable()
 export class AuthService {
 
   //injeccion de dependencias
   constructor( 
-      @InjectRepository(User) private usersRepository: Repository<User>
+      //entidad user
+      @InjectRepository(User) private usersRepository: Repository<User>,
+      //JWT
+      private jwtService: JwtService
   ){}
 
   async login(loginAuthDto:LoginAuthDto){
@@ -33,8 +37,16 @@ export class AuthService {
     if(!isPasswordValid){
       throw new HttpException('La contraseña es incorrecta', HttpStatus.FORBIDDEN); // error 403 Prohibido
     }
+    
+    const payload = { id: userFound.id , name: userFound.name}
+    const token = this.jwtService.sign(payload)
+    
+    const data = {
+      user: userFound,
+      token: 'Bearer ' + token,
+    }
 
-    return userFound;
+    return data;
 
   }  
 
@@ -58,7 +70,18 @@ export class AuthService {
     }
 
     const newUser = this.usersRepository.create(registerAuthDto);
-    return this.usersRepository.save(newUser);
+    const userSaved = await this.usersRepository.save(newUser);
+
+    const payload = { id: userSaved.id , name: userSaved.name}
+    const token = this.jwtService.sign(payload)
+    
+
+    const data = {
+      user: userSaved,
+      token: 'Bearer ' + token,
+    }
+
+  return data
 
   }
 
