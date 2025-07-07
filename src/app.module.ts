@@ -6,6 +6,7 @@ import * as dotenv from 'dotenv';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { UsersModule } from './users/users.module';
 import { AuthModule } from './auth/auth.module';
+import { RolesModule } from './roles/roles.module';
 
 dotenv.config(); // <-- cargar variables de entorno
 
@@ -31,6 +32,7 @@ dotenv.config(); // <-- cargar variables de entorno
     }),
     UsersModule,
     AuthModule,
+    RolesModule,
   ],
   controllers: [AppController],
   providers: [AppService],

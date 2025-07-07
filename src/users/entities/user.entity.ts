@@ -6,9 +6,12 @@ import {
   BeforeUpdate,
   CreateDateColumn,
   UpdateDateColumn,
+  ManyToMany,
+  JoinTable,
 } from 'typeorm';
 import { hash } from 'bcrypt';
 import { Exclude } from 'class-transformer';
+import { Rol } from 'src/roles/entities/role.entity';
 
 @Entity({ name: 'users' })
 export class User {
@@ -47,4 +50,17 @@ export class User {
       this.password = await hash(this.password, Number(process.env.HASH_SALT));
     }
   }
+
+  @JoinTable({
+        name: 'user_has_roles',
+        joinColumn: {
+            name: 'id_user'
+        },
+        inverseJoinColumn: {
+            name: 'id_rol'
+        }
+    }) // tabla principal
+    
+  @ManyToMany(() => Rol, (rol) => rol.users)
+  roles: Rol[];
 }
