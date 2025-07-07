@@ -7,6 +7,7 @@ import { Repository } from 'typeorm';
 import { LoginAuthDto } from './dto/login-auth.dto';
 import { compare } from 'bcrypt';
 import { JwtService } from '@nestjs/jwt';
+import { instanceToPlain } from 'class-transformer';
 
 @Injectable()
 export class AuthService {
@@ -39,15 +40,19 @@ export class AuthService {
       throw new HttpException('La contraseña es incorrecta', HttpStatus.FORBIDDEN); // error 403 Prohibido
     }
     
+    //token de sesion
     const payload = { id: userFound.id , name: userFound.name}
     const token = this.jwtService.sign(payload)
     
-    const data = {
-      user: userFound,
-      token: 'Bearer ' + token,
-    }
+    // Excluir password usando desestructuración
+    const { password: _, ...userWithoutPassword } = userFound;
 
-    return data;
+    const data = {
+      user: userWithoutPassword,
+      token: 'Bearer ' + token,
+    };
+
+    return instanceToPlain(data);
 
   }  
 
@@ -78,12 +83,15 @@ export class AuthService {
     const token = this.jwtService.sign(payload)
     
 
-    const data = {
-      user: userSaved,
-      token: 'Bearer ' + token,
-    }
+    // Excluir password usando desestructuración
+    const { password: _, ...userWithoutPassword } = userSaved;
 
-  return data
+    const data = {
+      user: userWithoutPassword,
+      token: 'Bearer ' + token,
+    };
+
+    return instanceToPlain(data);
 
   }
 
