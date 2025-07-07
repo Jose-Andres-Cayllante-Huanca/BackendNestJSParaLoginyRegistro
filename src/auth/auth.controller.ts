@@ -1,15 +1,16 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards } from '@nestjs/common';
 import { AuthService } from './auth.service';
 import { RegisterAuthDto } from './dto/register-auth.dto';
 import { UpdateAuthDto } from './dto/update-auth.dto';
 import { LoginAuthDto } from './dto/login-auth.dto';
+import { JwtAuthGuard } from './jwt-auth.guard';
 
 @Controller('auth')
 export class AuthController {
 
   constructor(private readonly authService: AuthService) {} // injeccion de dependencias
 
-  @Post('login')
+  @Post('login') //http://localhost/auth/login
   login(@Body() loginAuthDto: LoginAuthDto) {
     return this.authService.login(loginAuthDto);
   }
@@ -19,7 +20,8 @@ export class AuthController {
     return this.authService.register(registerAuthDto);
   }
 
-  @Get()
+  @UseGuards(JwtAuthGuard)
+  @Get('findallusers') //http://localhost/auth/findallusers
   findAll() {
     return this.authService.findAll();
   }

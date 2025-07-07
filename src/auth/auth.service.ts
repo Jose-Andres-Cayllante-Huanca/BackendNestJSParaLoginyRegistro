@@ -19,6 +19,7 @@ export class AuthService {
       private jwtService: JwtService
   ){}
 
+  //login de un usuario
   async login(loginAuthDto:LoginAuthDto){
 
     //destructuring
@@ -50,6 +51,7 @@ export class AuthService {
 
   }  
 
+  //registro de un nuevo usuario
   async register(registerAuthDto: RegisterAuthDto) {
 
     //destructuring
@@ -85,8 +87,9 @@ export class AuthService {
 
   }
 
+  //obtener todos los usuarios de la DB
   findAll() {
-    return `This action returns all auth`;
+    return this.usersRepository.find()
   }
 
   findOne(id: number) {
