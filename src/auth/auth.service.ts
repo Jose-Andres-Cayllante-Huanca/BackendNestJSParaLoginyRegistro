@@ -104,8 +104,17 @@ export class AuthService {
     return `This action returns a #${id} auth`;
   }
 
-  update(id: number, updateAuthDto: UpdateAuthDto) {
-    return `This action updates a #${id} auth`;
+  //actualizar datos a un usuario
+  async update(id: number, updateAuthDto: UpdateAuthDto) {
+    const userFound = await  this.usersRepository.findOneBy({id: id}); // busca por el campo id
+    if(!userFound){
+      throw new HttpException('El usuario no existe', HttpStatus.NOT_FOUND) // no encontrado
+    }
+
+    const updatedUser = Object.assign(userFound, updateAuthDto);
+    const savedUser = await this.usersRepository.save(updatedUser);
+
+    return instanceToPlain(savedUser); // convierte la entidad a objeto plano sin password
   }
 
   remove(id: number) {
