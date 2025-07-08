@@ -3,11 +3,12 @@ import { RegisterAuthDto } from './dto/register-auth.dto';
 import { UpdateAuthDto } from './dto/update-auth.dto';
 import { InjectRepository } from '@nestjs/typeorm';
 import { User } from 'src/users/entities/user.entity';
-import { Repository } from 'typeorm';
+import { In, Repository } from 'typeorm';
 import { LoginAuthDto } from './dto/login-auth.dto';
 import { compare } from 'bcrypt';
 import { JwtService } from '@nestjs/jwt';
 import { instanceToPlain } from 'class-transformer';
+import { Rol } from 'src/roles/entities/role.entity';
 
 @Injectable()
 export class AuthService {
@@ -16,6 +17,8 @@ export class AuthService {
   constructor( 
       //entidad user
       @InjectRepository(User) private usersRepository: Repository<User>,
+      //entidad rol
+      @InjectRepository(Rol) private rolesRepository: Repository<Rol>,
       //JWT
       private jwtService: JwtService
   ){}
@@ -27,7 +30,10 @@ export class AuthService {
     const { email, password } =loginAuthDto;
 
     // devuelve un usuario si los datos coinciden con la base de datos
-    const userFound = await this.usersRepository.findOneBy({email: email});
+    const userFound = await this.usersRepository.findOne({
+      where: {email:email},
+      relations:['roles']
+    });
 
     if(!userFound){
       throw new HttpException('Ese correo electrónico no existe', HttpStatus.NOT_FOUND); // error 404 no encontrado
@@ -40,8 +46,15 @@ export class AuthService {
       throw new HttpException('La contraseña es incorrecta', HttpStatus.FORBIDDEN); // error 403 Prohibido
     }
     
+    //traer roles del usuario
+    const roles = userFound.roles.map(rol => rol.id);
+
     //token de sesion
-    const payload = { id: userFound.id , name: userFound.name}
+    const payload = { 
+      id: userFound.id , 
+      name: userFound.name, 
+      roles: roles
+    }
     const token = this.jwtService.sign(payload)
     
     // Excluir password usando desestructuración
@@ -77,10 +90,30 @@ export class AuthService {
     }
 
     const newUser = this.usersRepository.create(registerAuthDto);
+    let rolesIds: string[] = [];
+
+    //agregar rol al usuario
+    if(registerAuthDto.rolesIds !== undefined && registerAuthDto.rolesIds !== null){
+      rolesIds = registerAuthDto.rolesIds;
+    }else{
+      rolesIds.push('CLIENT');
+    }
+    
+    const roles = await this.rolesRepository.findBy({id: In(rolesIds)});
+    newUser.roles = roles;
+
     const userSaved = await this.usersRepository.save(newUser);
 
-    const payload = { id: userSaved.id , name: userSaved.name}
-    const token = this.jwtService.sign(payload)
+    //traer roles del usuario
+    const rolesString = userSaved.roles.map(rol => rol.id);
+
+    //token de sesion
+    const payload = { 
+      id: userSaved.id , 
+      name: userSaved.name, 
+      roles: rolesString
+    }
+    const token = this.jwtService.sign(payload);
     
 
     // Excluir password usando desestructuración
@@ -97,7 +130,7 @@ export class AuthService {
 
   //obtener todos los usuarios de la DB
   findAll() {
-    return this.usersRepository.find()
+    return this.usersRepository.find({relations: ['roles']});
   }
 
   findOne(id: number) {
