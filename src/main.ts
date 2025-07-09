@@ -8,7 +8,7 @@ async function bootstrap() {
 
   app.useGlobalPipes(new ValidationPipe());
 
-  const config = app.get(ConfigService); // 💡 Accede al .env
+  const config = app.get(ConfigService); //Accede al .env
   const port = config.get<number>('PORT') ?? 3000;
   const host = config.get<string>('HOST') ?? 'localhost';
 

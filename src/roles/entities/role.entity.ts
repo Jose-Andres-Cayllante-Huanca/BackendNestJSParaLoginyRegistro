@@ -12,11 +12,11 @@ export class Rol {
 
     @Column()
     route: string
-
-    @CreateDateColumn({ type: 'datetime' })
+   
+    @Column({ type: 'timestamp', default: () => 'CURRENT_TIMESTAMP' })
     created_at: Date;
     
-    @UpdateDateColumn({ type: 'datetime' })
+    @Column({ type: 'timestamp', default: () => 'CURRENT_TIMESTAMP' })
     updated_at: Date;
 
     @ManyToMany(() => User, (user) => user.roles)
